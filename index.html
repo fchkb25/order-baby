@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>點餐寶貝</title>
+  <meta name="description" content="打字點餐，把手機拿給店員看，不用開口。">
+  <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="點餐寶貝">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 主畫面：寫點單 -->
+  <main id="home" class="view">
+    <header class="bar">
+      <h1>點餐寶貝</h1>
+      <button class="icon-btn" id="open-settings" aria-label="設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+    </header>
+
+    <section class="block">
+      <div class="block-head">
+        <label for="draft" class="block-title">點單</label>
+        <button class="text-btn" id="clear-draft" hidden>清空</button>
+      </div>
+      <textarea id="draft" rows="4" placeholder="要點什麼？&#10;例如：珍珠奶茶 大杯 半糖 少冰" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="chips" id="phrase-chips" aria-label="常用片語"></div>
+      <p class="hint" id="phrase-empty" hidden>還沒有片語。到 <button class="link" data-goto="phrases">設定</button> 新增常說的話，之後點一下就能加進點單。</p>
+      <div class="row-actions">
+        <button class="ghost-btn" id="save-fav" disabled>存成常點</button>
+      </div>
+    </section>
+
+    <section class="block" id="fav-block">
+      <h2 class="block-title">常點</h2>
+      <ul class="fav-list" id="fav-list"></ul>
+      <p class="hint" id="fav-empty">寫好點單後按「存成常點」，下次點一下就能叫出來。</p>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title">結帳時出示</h2>
+      <div class="toggles" id="checkout-toggles"></div>
+    </section>
+
+    <div class="cta-wrap">
+      <button class="cta" id="show-card" disabled>給店員看</button>
+    </div>
+  </main>
+
+  <!-- 設定 -->
+  <section id="settings" class="view" hidden>
+    <header class="bar">
+      <button class="icon-btn" id="close-settings" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1>設定</h1>
+      <span class="bar-spacer"></span>
+    </header>
+
+    <section class="block">
+      <h2 class="block-title">結帳資料</h2>
+      <div class="field">
+        <label for="in-carrier">手機條碼載具</label>
+        <input id="in-carrier" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="/ABC1234" maxlength="12">
+        <p class="field-msg" id="msg-carrier"></p>
+        <div class="barcode-preview" id="carrier-preview" hidden></div>
+      </div>
+      <div class="field">
+        <label for="in-phone">會員電話</label>
+        <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678" maxlength="16">
+        <p class="field-msg" id="msg-phone"></p>
+      </div>
+      <div class="field">
+        <label for="in-tax">公司統編</label>
+        <input id="in-tax" inputmode="numeric" autocomplete="off" placeholder="8 位數字" maxlength="10">
+        <p class="field-msg" id="msg-tax"></p>
+      </div>
+      <p class="hint">這些資料只存在這支手機裡，不會上傳到任何地方。</p>
+    </section>
+
+    <section class="block" id="phrases">
+      <h2 class="block-title">常用片語</h2>
+      <form class="add-row" id="add-phrase">
+        <input id="in-phrase" placeholder="新增片語，例如：去冰" maxlength="30" autocomplete="off" enterkeyhint="done">
+        <button class="ghost-btn" type="submit">新增</button>
+      </form>
+      <ul class="manage-list" id="phrase-list"></ul>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title">常點</h2>
+      <ul class="manage-list" id="fav-manage"></ul>
+      <p class="hint" id="fav-manage-empty">還沒有常點。</p>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title">備份</h2>
+      <p class="hint">換手機或清除瀏覽器資料前，先匯出一份備份檔。</p>
+      <div class="row-actions">
+        <button class="ghost-btn" id="export">匯出備份</button>
+        <button class="ghost-btn" id="import">匯入備份</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <div class="row-actions">
+        <button class="danger-btn" id="wipe">清除所有資料</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- 給店員看的點餐卡 -->
+  <div id="card" class="card" role="dialog" aria-modal="true" aria-label="點餐卡" tabindex="-1" hidden>
+    <button class="card-close" id="close-card" aria-label="關閉">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="pages" id="pages"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="tip" id="bright-tip" hidden>
+      <div class="tip-box" role="alertdialog" aria-labelledby="tip-title">
+        <p id="tip-title" class="tip-title">先把螢幕調亮</p>
+        <p>結帳頁有條碼要給掃描槍掃，螢幕太暗會掃不到。從右上角往下滑，把亮度調到最高。</p>
+        <button class="cta" id="tip-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button class="text-btn" id="toast-action" hidden></button>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
