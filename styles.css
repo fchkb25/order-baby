@@ -241,6 +241,12 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .co-barcode { padding: 14px 10px 6px; background: #fff; }
 .co-barcode svg { display: block; width: 100%; height: clamp(90px, 22vh, 150px); }
 .co-barcode .co-value { text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: clamp(28px, 9vw, 44px); margin-top: 6px; }
+.first-carrier { flex: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e6e6e6; }
+.first-carrier .co-barcode { padding: 8px 6px 2px; }
+.first-carrier .co-barcode svg { height: clamp(80px, 15vh, 120px); }
+.first-carrier .co-barcode .co-value { font-size: clamp(24px, 7.5vw, 36px); margin-top: 4px; }
+.first-carrier.alone { margin: auto 0; padding-top: 0; border-top: 0; }
+.first-carrier.alone .co-barcode svg { height: clamp(100px, 22vh, 150px); }
 .dots {
   position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom));
   display: flex; justify-content: center; gap: 8px; pointer-events: none;

@@ -5,7 +5,9 @@ import {
 
 // ───────── 資料（只存在這支手機的 localStorage）─────────
 const KEY = 'orderbaby.v1';
-const SAMPLE_PHRASES = ['大杯', '中杯', '半糖', '微糖', '無糖', '少冰', '去冰', '熱的', '內用', '外帶', '不要袋子', '不要吸管', '不要餐具'];
+const SAMPLE_PHRASES = ['大杯', '中杯', '半糖', '微糖', '無糖', '少冰', '微冰', '去冰', '熱的', '焙烏龍'];
+// 第一版的範例片語；使用者沒改過的話，自動換成新的範例
+const OLD_SAMPLE_PHRASES = ['大杯', '中杯', '半糖', '微糖', '無糖', '少冰', '去冰', '熱的', '內用', '外帶', '不要袋子', '不要吸管', '不要餐具'];
 
 function blank() {
   return {
@@ -17,7 +19,11 @@ function blank() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return sanitize(JSON.parse(raw));
+    if (raw) {
+      const d = sanitize(JSON.parse(raw));
+      if (d.phrases.join('|') === OLD_SAMPLE_PHRASES.join('|')) d.phrases = [...SAMPLE_PHRASES];
+      return d;
+    }
   } catch { /* 私密模式或讀取失敗 → 用預設值 */ }
   return { ...blank(), phrases: [...SAMPLE_PHRASES] };
 }
@@ -198,33 +204,38 @@ function buildCard() {
   const text = draft.value.trim();
   const items = checkoutItems();
   const pages = [];
+  const showCarrier = items.includes('carrier');
+  const rest = items.filter(i => i !== 'carrier');
 
-  if (text) {
+  // 第一頁：點單＋手機載具（載具常常一開始就要刷）
+  if (text || showCarrier) {
     const p = el('section', 'page');
-    p.setAttribute('aria-label', '點單');
-    p.append(el('p', 'page-label', '點餐'));
-    const box = el('div', 'order-box');
-    const t = el('p', 'order-text', text);
-    box.append(t);
-    p.append(box);
-    if (items.length) p.append(el('p', 'swipe-hint', '結帳資料 →'));
-    pages.push(p);
-  }
-
-  if (items.length) {
-    const p = el('section', 'page');
-    p.setAttribute('aria-label', '結帳');
-    p.append(el('p', 'page-label', '結帳'));
-    const co = el('div', 'checkout');
-    if (items.includes('carrier')) {
-      const it = el('div', 'co-item');
+    p.setAttribute('aria-label', text ? '點單' : '結帳');
+    p.append(el('p', 'page-label', text ? '點餐' : '結帳'));
+    if (text) {
+      const box = el('div', 'order-box');
+      box.append(el('p', 'order-text', text));
+      p.append(box);
+    }
+    if (showCarrier) {
+      const it = el('div', 'co-item first-carrier' + (text ? '' : ' alone'));
       it.append(el('h3', null, '手機載具'));
       const bc = el('div', 'co-barcode');
       bc.innerHTML = code39Svg(state.carrier, { label: '手機條碼 ' + state.carrier });
       bc.append(el('p', 'co-value', state.carrier));
       it.append(bc);
-      co.append(it);
+      p.append(it);
     }
+    if (rest.length) p.append(el('p', 'swipe-hint', '會員／統編 →'));
+    pages.push(p);
+  }
+
+  // 第二頁：會員電話、統編
+  if (rest.length) {
+    const p = el('section', 'page');
+    p.setAttribute('aria-label', '結帳');
+    p.append(el('p', 'page-label', '結帳'));
+    const co = el('div', 'checkout');
     if (items.includes('phone')) {
       const it = el('div', 'co-item');
       it.append(el('h3', null, '會員電話'), el('p', 'co-value', formatPhone(state.phone)));
@@ -251,13 +262,14 @@ function fitOrderText() {
   const box = t.parentElement;
   const maxH = box.clientHeight;
   const maxW = box.clientWidth;
-  const MIN = 22;
+  const MIN = 20;
+  const MAX = 56; // 上限：太大反而要一個字一個字看
   const fits = size => {
     t.style.fontSize = size + 'px';
     return t.scrollHeight <= maxH && t.scrollWidth <= maxW;
   };
   const search = () => {
-    let lo = MIN, hi = 120, best = 0;
+    let lo = MIN, hi = MAX, best = 0;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
       if (fits(mid)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
