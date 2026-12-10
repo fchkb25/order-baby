@@ -1,6 +1,6 @@
 import {
   code39Svg, normalizeCarrier, isValidCarrier,
-  normalizeTaxId, isValidTaxId, normalizePhone, isValidPhone, formatPhone,
+  normalizeTaxId, isValidTaxId, normalizePhone, isValidPhone, formatPhone, parseOrder,
 } from './lib.js';
 
 // ───────── 資料（只存在這支手機的 localStorage）─────────
@@ -211,8 +211,26 @@ function buildCard() {
   if (text || showCarrier) {
     const p = el('section', 'page');
     p.setAttribute('aria-label', text ? '點單' : '結帳');
-    p.append(el('p', 'page-label', text ? '點餐' : '結帳'));
-    if (text) {
+    const order = text ? parseOrder(text) : null;
+    if (!order || !order.isDrinks) p.append(el('p', 'page-label', text ? '點餐' : '結帳'));
+    if (order && order.isDrinks) {
+      // 飲料單：照「飲料／糖／冰／杯」分欄，一杯一列
+      const box = el('div', 'order-box drinks');
+      const table = el('table', 'order-table');
+      const head = el('tr');
+      for (const h of ['飲料', '糖', '冰', '杯']) head.append(el('th', null, h));
+      table.append(el('thead'));
+      table.tHead.append(head);
+      const body = el('tbody');
+      for (const r of order.rows) {
+        const tr = el('tr');
+        tr.append(el('td', 'c-name', r.name || '—'), el('td', null, r.sugar), el('td', null, r.ice), el('td', 'c-qty', String(r.qty)));
+        body.append(tr);
+      }
+      table.append(body);
+      box.append(table);
+      p.append(box);
+    } else if (text) {
       const box = el('div', 'order-box');
       box.append(el('p', 'order-text', text));
       p.append(box);
@@ -256,7 +274,42 @@ function buildCard() {
   return items;
 }
 
+function fitOrderTable(t) {
+  const box = t.parentElement;
+  const cs = getComputedStyle(box);
+  const maxH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const maxW = box.clientWidth;
+  const MIN = 18, MAX = 44; // 上限比整段大字小一點，四欄才排得下
+  const names = [...t.querySelectorAll('.c-name')];
+  const search = () => {
+    let lo = MIN, hi = MAX, best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      t.style.fontSize = mid + 'px';
+      if (t.offsetHeight <= maxH && t.offsetWidth <= maxW) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    return best;
+  };
+  const breakOnly = pick => names.forEach(n => n.classList.toggle('break-any', pick(n)));
+  // 先算全部都能任意斷行時最大能多大，當作比較基準
+  breakOnly(() => true);
+  const anyBreak = search() || MIN;
+  const good = size => size && size >= anyBreak * 0.7;
+  // 品名優先不拆字（「焙烏龍」不會變成「焙烏／龍」）
+  breakOnly(() => false);
+  let size = search();
+  if (!good(size)) {
+    // 只讓特別長、沒空白的品名斷行，其他品名照樣不拆
+    breakOnly(n => Math.max(...n.textContent.split(/\s+/).map(w => w.length)) >= 6);
+    size = search();
+    if (!good(size)) { breakOnly(() => true); size = anyBreak; }
+  }
+  t.style.fontSize = size + 'px';
+}
+
 function fitOrderText() {
+  const table = pagesBox.querySelector('.order-table');
+  if (table) return fitOrderTable(table);
   const t = pagesBox.querySelector('.order-text');
   if (!t) return;
   const box = t.parentElement;

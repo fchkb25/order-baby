@@ -88,3 +88,37 @@ export function formatPhone(s) {
   if (/^09\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 7)}-${s.slice(7)}`;
   return s;
 }
+
+// ───────── 點單拆欄位：每一行一杯，拆成 飲料／糖／冰／杯 ─────────
+const SUGAR_RE = /(全糖|正常糖|多糖|少糖|半糖|微糖|無糖|[0-9一二三四五六七八九十]\s*分糖)/;
+const ICE_RE = /(完全去冰|正常冰|多冰|少冰|微冰|去冰|常溫|溫的|熱的|熱飲|溫飲|冰的)/;
+const ICE_WORD_RE = /(^|[\s/／、，,])(熱|溫|冰)(?=$|[\s/／、，,])/; // 單獨一個字才算，「熱帶水果茶」不算
+const QTY_RE = /([0-9０-９]+|[一二兩三四五六七八九十])\s*杯|[x×*＊]\s*([0-9０-９]+)/;
+const CN_NUM = { 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+function toNum(s) {
+  if (CN_NUM[s]) return CN_NUM[s];
+  const n = parseInt(s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)), 10);
+  return n > 0 ? n : 1;
+}
+
+export function parseOrderLine(line) {
+  let rest = ' ' + line + ' ';
+  let sugar = '', ice = '', qty = 1;
+  let m = rest.match(SUGAR_RE);
+  if (m) { sugar = m[1].replace(/\s+/g, ''); rest = rest.replace(m[0], ' '); }
+  m = rest.match(ICE_RE);
+  if (m) { ice = m[1]; rest = rest.replace(m[0], ' '); }
+  else if ((m = rest.match(ICE_WORD_RE))) { ice = m[2]; rest = rest.replace(m[0], m[1] + ' '); }
+  m = rest.match(QTY_RE);
+  if (m) { qty = toNum(m[1] || m[2]); rest = rest.replace(m[0], ' '); }
+  const name = rest.replace(/[/／、，,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return { name, sugar, ice, qty };
+}
+
+// 有任何一行寫了糖或冰，就當成飲料單用表格顯示；不然照原本整段大字
+export function parseOrder(text) {
+  const rows = String(text).split(/\n+/).map(s => s.trim()).filter(Boolean).map(parseOrderLine);
+  const isDrinks = rows.some(r => r.sugar || r.ice);
+  return { rows, isDrinks };
+}

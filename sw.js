@@ -1,5 +1,5 @@
 // 點餐寶貝：離線快取。改了任何檔案就把版本號加一。
-const VERSION = 'orderbaby-v2';
+const VERSION = 'orderbaby-v3';
 const FILES = [
   './', 'index.html', 'styles.css', 'app.js', 'lib.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
