@@ -105,6 +105,15 @@ textarea:focus { outline: none; border-color: var(--accent); }
   background: var(--surface); font-size: 16px;
 }
 .chip:active { background: var(--accent-soft); border-color: var(--accent); }
+.chips:has(.chip-group) { display: block; }
+/* 片語分組：左邊組名，右邊等寬格子，四組的按鈕上下對齊 */
+.chip-group { display: grid; grid-template-columns: 2.2em 1fr; gap: 8px; align-items: center; }
+.chip-group + .chip-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.chip-group-label { align-self: start; line-height: 40px; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: .04em; }
+.chip-group-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.chip-group .chip { width: 100%; padding: 6px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-group .chip.wide { grid-column: span 2; }
+.text-btn:disabled { color: var(--ink-3); cursor: default; }
 
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .ghost-btn, .danger-btn {

@@ -34,13 +34,13 @@
       <textarea id="draft" rows="4" placeholder="要點什麼？&#10;例如：珍珠奶茶 大杯 半糖 少冰" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       <div class="chips" id="phrase-chips" aria-label="常用片語"></div>
       <p class="hint" id="phrase-empty" hidden>還沒有片語。到 <button class="link" data-goto="phrases">設定</button> 新增常說的話，之後點一下就能加進點單。</p>
-      <div class="row-actions">
-        <button class="ghost-btn" id="save-fav" disabled>存成常點</button>
-      </div>
     </section>
 
     <section class="block" id="fav-block">
-      <h2 class="block-title">常點</h2>
+      <div class="block-head">
+        <h2 class="block-title">常點</h2>
+        <button class="text-btn" id="save-fav" disabled>存成常點</button>
+      </div>
       <ul class="fav-list" id="fav-list"></ul>
       <p class="hint" id="fav-empty">寫好點單後按「存成常點」，下次點一下就能叫出來。</p>
     </section>

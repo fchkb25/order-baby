@@ -122,3 +122,15 @@ export function parseOrder(text) {
   const isDrinks = rows.some(r => r.sugar || r.ice);
   return { rows, isDrinks };
 }
+
+// 主畫面片語按鈕分組，跟點餐卡欄位同一個順序
+export const PHRASE_GROUPS = ['飲料', '糖', '冰', '杯'];
+const CUP_RE = /^(?:(特大|大|中|小)杯|([0-9０-９]+|[一二兩三四五六七八九十])\s*杯|[x×*＊]\s*[0-9０-９]+)$/;
+
+export function phraseGroup(p) {
+  const s = String(p).trim();
+  if (SUGAR_RE.test(s)) return '糖';
+  if (ICE_RE.test(s) || /^(熱|溫|冰)$/.test(s)) return '冰';
+  if (CUP_RE.test(s)) return '杯';
+  return '飲料';
+}

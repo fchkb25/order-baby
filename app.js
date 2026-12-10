@@ -1,6 +1,7 @@
 import {
   code39Svg, normalizeCarrier, isValidCarrier,
   normalizeTaxId, isValidTaxId, normalizePhone, isValidPhone, formatPhone, parseOrder,
+  PHRASE_GROUPS, phraseGroup,
 } from './lib.js';
 
 // ───────── 資料（只存在這支手機的 localStorage）─────────
@@ -82,20 +83,34 @@ function updateDraftUi() {
   const saved = state.favorites.some(f => f.text.trim() === text);
   const btn = $('save-fav');
   btn.disabled = !text || saved;
-  btn.textContent = text && saved ? '已在常點' : '存成常點';
+  btn.textContent = text && saved ? '已在常點' : '＋ 存成常點';
   $('show-card').disabled = !text && checkoutItems().length === 0;
 }
 
 function renderChips() {
   const box = $('phrase-chips');
-  box.replaceChildren(...state.phrases.map(p => {
-    const b = el('button', 'chip', p);
-    b.type = 'button';
-    // 按住時不要讓輸入框失去焦點，鍵盤才不會收起來
-    b.addEventListener('pointerdown', e => { if (document.activeElement === draft) e.preventDefault(); });
-    b.addEventListener('click', () => insertPhrase(p));
-    return b;
-  }));
+  // 照點餐卡的欄位分組：飲料／糖／冰／杯，每組一排，組內維持使用者排的順序
+  const groups = PHRASE_GROUPS.map(g => {
+    const list = state.phrases.filter(p => phraseGroup(p) === g);
+    if (!list.length) return null;
+    const row = el('div', 'chip-group');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', g);
+    row.append(el('span', 'chip-group-label', g));
+    const chips = el('div', 'chip-group-chips');
+    chips.append(...list.map(p => {
+      const b = el('button', 'chip', p);
+      b.type = 'button';
+      if ([...p].length >= 4) b.classList.add('wide'); // 長的片語佔兩格，格線才對得齊
+      // 按住時不要讓輸入框失去焦點，鍵盤才不會收起來
+      b.addEventListener('pointerdown', e => { if (document.activeElement === draft) e.preventDefault(); });
+      b.addEventListener('click', () => insertPhrase(p));
+      return b;
+    }));
+    row.append(chips);
+    return row;
+  }).filter(Boolean);
+  box.replaceChildren(...groups);
   $('phrase-empty').hidden = state.phrases.length > 0;
 }
 
